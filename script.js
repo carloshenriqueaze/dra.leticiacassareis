@@ -9,18 +9,15 @@ const revealItems = document.querySelectorAll('.reveal');
 const counters = document.querySelectorAll('[data-counter]');
 const parallaxItems = document.querySelectorAll('[data-parallax]');
 const whatsappNumber = '5519999216332';
-const sparkleEmoji = String.fromCodePoint(0x2728);
-const dizzyEmoji = String.fromCodePoint(0x1f4ab);
-const defaultWhatsappMessage = [
-  `Ol\u00e1, Pra\u00e7a Sal\u00e3o Bar! ${sparkleEmoji}`,
-  '',
-  'Acabei de conhecer o espa\u00e7o de voc\u00eas e achei incr\u00edvel o conceito de um sal\u00e3o com experi\u00eancia de bar e ambiente acolhedor.',
-  '',
-  `Quero viver essa experi\u00eancia tamb\u00e9m! Gostaria de mais informa\u00e7\u00f5es sobre os servi\u00e7os e disponibilidade para agendamento. ${dizzyEmoji}`,
-].join('\n');
+const defaultWhatsappText = 'Ol%C3%A1%2C%20Pra%C3%A7a%20Sal%C3%A3o%20Bar!%20%E2%9C%A8%0A%0AAcabei%20de%20conhecer%20o%20espa%C3%A7o%20de%20voc%C3%AAs%20e%20achei%20incr%C3%ADvel%20o%20conceito%20de%20um%20sal%C3%A3o%20com%20experi%C3%AAncia%20de%20bar%20e%20ambiente%20acolhedor.%0A%0AQuero%20viver%20essa%20experi%C3%AAncia%20tamb%C3%A9m!%20Gostaria%20de%20mais%20informa%C3%A7%C3%B5es%20sobre%20os%20servi%C3%A7os%20e%20disponibilidade%20para%20agendamento.%20%F0%9F%92%AB';
+const defaultWhatsappMessage = decodeURIComponent(defaultWhatsappText);
 
 function buildWhatsappUrl(message = defaultWhatsappMessage) {
-  return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+  return `https://api.whatsapp.com/send?phone=${whatsappNumber}&text=${encodeURIComponent(message)}`;
+}
+
+function buildDefaultWhatsappUrl() {
+  return `https://api.whatsapp.com/send?phone=${whatsappNumber}&text=${defaultWhatsappText}`;
 }
 
 function updateHeader() {
@@ -46,8 +43,8 @@ if (menuToggle && nav && header) {
   });
 }
 
-document.querySelectorAll(`a[href*="wa.me/${whatsappNumber}"]`).forEach((link) => {
-  link.href = buildWhatsappUrl();
+document.querySelectorAll(`a[href*="${whatsappNumber}"]`).forEach((link) => {
+  link.href = buildDefaultWhatsappUrl();
 });
 
 function closeLightbox() {
