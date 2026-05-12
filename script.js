@@ -9,12 +9,14 @@ const revealItems = document.querySelectorAll('.reveal');
 const counters = document.querySelectorAll('[data-counter]');
 const parallaxItems = document.querySelectorAll('[data-parallax]');
 const whatsappNumber = '5519999216332';
+const sparkleEmoji = String.fromCodePoint(0x2728);
+const dizzyEmoji = String.fromCodePoint(0x1f4ab);
 const defaultWhatsappMessage = [
-  'Ol\u00e1, Pra\u00e7a Sal\u00e3o Bar! \u2728',
+  `Ol\u00e1, Pra\u00e7a Sal\u00e3o Bar! ${sparkleEmoji}`,
   '',
   'Acabei de conhecer o espa\u00e7o de voc\u00eas e achei incr\u00edvel o conceito de um sal\u00e3o com experi\u00eancia de bar e ambiente acolhedor.',
   '',
-  'Quero viver essa experi\u00eancia tamb\u00e9m! Gostaria de mais informa\u00e7\u00f5es sobre os servi\u00e7os e disponibilidade para agendamento. \u{1f4ab}',
+  `Quero viver essa experi\u00eancia tamb\u00e9m! Gostaria de mais informa\u00e7\u00f5es sobre os servi\u00e7os e disponibilidade para agendamento. ${dizzyEmoji}`,
 ].join('\n');
 
 function buildWhatsappUrl(message = defaultWhatsappMessage) {
