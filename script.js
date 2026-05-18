@@ -2,32 +2,68 @@ const header = document.querySelector('[data-header]');
 const menuToggle = document.querySelector('[data-menu-toggle]');
 const nav = document.querySelector('[data-nav]');
 const bookingForm = document.querySelector('[data-booking-form]');
-const lightbox = document.querySelector('[data-lightbox]');
-const lightboxImage = document.querySelector('[data-lightbox-image]');
-const lightboxClose = document.querySelector('[data-lightbox-close]');
 const revealItems = document.querySelectorAll('.reveal');
-const counters = document.querySelectorAll('[data-counter]');
 const parallaxItems = document.querySelectorAll('[data-parallax]');
-const whatsappNumber = '5519999216332';
-const defaultWhatsappText = 'Ol%C3%A1%2C%20Pra%C3%A7a%20Sal%C3%A3o%20Bar!%20%E2%9C%A8%0A%0AAcabei%20de%20conhecer%20o%20espa%C3%A7o%20de%20voc%C3%AAs%20e%20achei%20incr%C3%ADvel%20o%20conceito%20de%20um%20sal%C3%A3o%20com%20experi%C3%AAncia%20de%20bar%20e%20ambiente%20acolhedor.%0A%0AQuero%20viver%20essa%20experi%C3%AAncia%20tamb%C3%A9m!%20Gostaria%20de%20mais%20informa%C3%A7%C3%B5es%20sobre%20os%20servi%C3%A7os%20e%20disponibilidade%20para%20agendamento.%20%F0%9F%92%AB';
-const defaultWhatsappMessage = decodeURIComponent(defaultWhatsappText);
+const scrollProgress = document.querySelector('[data-scroll-progress]');
+const tiltItems = document.querySelectorAll('[data-scroll-tilt]');
+const whatsappPhone = '5521997977774';
+const whatsappBaseMessage = 'Olá! Tudo bem? Vim pelo site e gostaria de mais informações sobre harmonização facial. Tenho interesse em fazer uma avaliação personalizada para saber qual procedimento é mais indicado para mim.';
+const whatsappUrl = `https://wa.me/${whatsappPhone}?text=${encodeURIComponent(whatsappBaseMessage)}`;
+let ticking = false;
 
-function buildWhatsappUrl(message = defaultWhatsappMessage) {
-  return `https://api.whatsapp.com/send?phone=${whatsappNumber}&text=${encodeURIComponent(message)}`;
-}
+document.querySelectorAll('a[href*="wa.me/5521997977774"]').forEach((link) => {
+  link.setAttribute('href', whatsappUrl);
+});
 
-function buildDefaultWhatsappUrl() {
-  return `https://api.whatsapp.com/send?phone=${whatsappNumber}&text=${defaultWhatsappText}`;
+function revealVisibleItems() {
+  revealItems.forEach((item) => {
+    const rect = item.getBoundingClientRect();
+    const isVisible = rect.top < window.innerHeight * 0.9 && rect.bottom > 0;
+
+    if (isVisible) {
+      item.classList.add('is-visible');
+    }
+  });
 }
 
 function updateHeader() {
-  if (header) {
-    header.classList.toggle('is-scrolled', window.scrollY > 16);
-  }
+  header?.classList.toggle('is-scrolled', window.scrollY > 16);
 }
 
 window.addEventListener('scroll', updateHeader, { passive: true });
 updateHeader();
+
+function updateScrollEffects() {
+  const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+  const progress = maxScroll > 0 ? window.scrollY / maxScroll : 0;
+
+  if (scrollProgress) {
+    scrollProgress.style.transform = `scaleX(${progress})`;
+  }
+
+  parallaxItems.forEach((item) => {
+    const speed = Number(item.dataset.parallaxSpeed || 0.025);
+    item.style.transform = `translateY(${window.scrollY * speed}px)`;
+  });
+
+  tiltItems.forEach((item) => {
+    const rect = item.getBoundingClientRect();
+    const center = rect.top + rect.height / 2;
+    const distance = (center - window.innerHeight / 2) / window.innerHeight;
+    const rotate = Math.max(-2.6, Math.min(2.6, distance * -4));
+    item.style.transform = `perspective(900px) rotateX(${rotate}deg)`;
+  });
+}
+
+function requestScrollEffects() {
+  if (ticking) return;
+
+  ticking = true;
+  requestAnimationFrame(() => {
+    updateScrollEffects();
+    ticking = false;
+  });
+}
 
 if (menuToggle && nav && header) {
   menuToggle.addEventListener('click', () => {
@@ -43,116 +79,44 @@ if (menuToggle && nav && header) {
   });
 }
 
-document.querySelectorAll(`a[href*="${whatsappNumber}"]`).forEach((link) => {
-  link.href = buildDefaultWhatsappUrl();
-});
+if ('IntersectionObserver' in window) {
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.16 });
 
-function closeLightbox() {
-  if (!lightbox || !lightboxImage) return;
-
-  lightbox.classList.remove('is-open');
-  lightbox.setAttribute('aria-hidden', 'true');
-  lightboxImage.src = '';
-  lightboxImage.alt = '';
-  document.body.style.overflow = '';
+  revealItems.forEach((item) => revealObserver.observe(item));
+  requestAnimationFrame(revealVisibleItems);
+  window.addEventListener('load', revealVisibleItems);
+} else {
+  revealItems.forEach((item) => item.classList.add('is-visible'));
 }
-
-document.querySelectorAll('.image-zoom').forEach((link) => {
-  link.addEventListener('click', (event) => {
-    if (!lightbox || !lightboxImage) return;
-
-    event.preventDefault();
-    const image = link.querySelector('img');
-    lightboxImage.src = link.href;
-    lightboxImage.alt = image?.alt || 'Imagem ampliada';
-    lightbox.classList.add('is-open');
-    lightbox.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
-    lightboxClose?.focus();
-  });
-});
-
-lightboxClose?.addEventListener('click', closeLightbox);
-
-lightbox?.addEventListener('click', (event) => {
-  if (event.target === lightbox) {
-    closeLightbox();
-  }
-});
-
-window.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') {
-    closeLightbox();
-  }
-});
-
-const revealObserver = new IntersectionObserver((entries) => {
-  entries.forEach((entry) => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('is-visible');
-      revealObserver.unobserve(entry.target);
-    }
-  });
-}, { threshold: 0.16 });
-
-revealItems.forEach((item) => revealObserver.observe(item));
-
-function animateCounter(element) {
-  const target = Number(element.dataset.counter);
-  const isDecimal = !Number.isInteger(target);
-  const duration = 1200;
-  const start = performance.now();
-
-  function tick(now) {
-    const progress = Math.min((now - start) / duration, 1);
-    const eased = 1 - Math.pow(1 - progress, 3);
-    const value = target * eased;
-    element.textContent = isDecimal ? value.toFixed(1) : Math.round(value);
-
-    if (progress < 1) {
-      requestAnimationFrame(tick);
-      return;
-    }
-
-    element.textContent = target === 10 ? '10+' : target === 360 ? '360°' : target.toFixed(1);
-  }
-
-  requestAnimationFrame(tick);
-}
-
-const counterObserver = new IntersectionObserver((entries) => {
-  entries.forEach((entry) => {
-    if (entry.isIntersecting) {
-      animateCounter(entry.target);
-      counterObserver.unobserve(entry.target);
-    }
-  });
-}, { threshold: 0.45 });
-
-counters.forEach((counter) => counterObserver.observe(counter));
 
 if (bookingForm) {
   bookingForm.addEventListener('submit', (event) => {
     event.preventDefault();
 
     const formData = new FormData(bookingForm);
-    const name = String(formData.get('nome') || '').trim();
+    const nome = String(formData.get('nome') || '').trim();
     const email = String(formData.get('email') || '').trim();
-    const phone = String(formData.get('telefone') || '').trim();
-    const message = [
-      defaultWhatsappMessage,
-      `Nome: ${name}`,
+    const telefone = String(formData.get('telefone') || '').trim();
+    const whatsappMessage = [
+      whatsappBaseMessage,
+      '',
+      `Nome: ${nome}`,
       `Email: ${email}`,
-      `Telefone: ${phone}`,
+      `Telefone: ${telefone}`,
     ].join('\n');
+    const formWhatsappUrl = `https://wa.me/${whatsappPhone}?text=${encodeURIComponent(whatsappMessage)}`;
 
-    window.open(buildWhatsappUrl(message), '_blank', 'noopener');
+    window.open(formWhatsappUrl, '_blank', 'noopener');
   });
 }
 
-window.addEventListener('scroll', () => {
-  const offset = window.scrollY * 0.035;
-  parallaxItems.forEach((item) => {
-    item.style.transform = `translateY(${offset}px)`;
-  });
-}, { passive: true });
+window.addEventListener('scroll', requestScrollEffects, { passive: true });
+window.addEventListener('resize', requestScrollEffects);
+updateScrollEffects();

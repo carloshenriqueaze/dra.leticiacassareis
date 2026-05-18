@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200" role="img" aria-labelledby="title desc">
+  <title id="title">Logo Leticia Reis</title>
+  <desc id="desc">Monograma LR em dourado claro dentro de uma moldura quadrada.</desc>
+  <defs>
+    <linearGradient id="gold" x1="200" x2="1000" y1="170" y2="1030" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f5e7ba"/>
+      <stop offset=".36" stop-color="#d9bd72"/>
+      <stop offset=".68" stop-color="#fff2c9"/>
+      <stop offset="1" stop-color="#b99c56"/>
+    </linearGradient>
+    <filter id="softShadow" x="-8%" y="-8%" width="116%" height="116%">
+      <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#9b7a33" flood-opacity=".23"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="1200" fill="#fffefd"/>
+  <rect x="184" y="184" width="832" height="832" fill="none" stroke="url(#gold)" stroke-width="17"/>
+  <g fill="none" stroke="url(#gold)" stroke-linecap="round" stroke-linejoin="round" stroke-width="22" filter="url(#softShadow)">
+    <path d="M424 333v500h236"/>
+    <path d="M500 345h220c80 0 146 65 146 145s-66 146-146 146H587l240 270"/>
+    <path d="M500 345h202"/>
+  </g>
+</svg>
